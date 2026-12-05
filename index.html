@@ -1,0 +1,208 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1f3d2e">
+<title>AkıllıBant</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@700;800&family=Figtree:wght@400;500;600&display=swap">
+<style>
+/* =====================================================================
+   1) BURAYI DEĞİŞTİR: Teachable Machine'deki modelinin linki
+      (Export Model → Upload my model → çıkan linki kopyala)
+      Linkin sonunda / işareti olsun.
+   ===================================================================== */
+</style>
+<script>
+  const MODEL_URL = "https://teachablemachine.withgoogle.com/models/BURAYA_KENDI_KODUN/";
+</script>
+<style>
+:root{
+  --bg:#eef3ec; --card:#ffffff; --ink:#1f3d2e; --muted:#5a6f62; --line:#d3dfd6;
+  --brand:#1f3d2e; --ok:#1d7a4f; --ok-soft:#dff2e7; --risk:#b8215a; --risk-soft:#fbe1ea;
+  --warn:#8a6400; --warn-soft:#fbf1d3;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{background:var(--bg);color:var(--ink);font-family:"Figtree",system-ui,sans-serif;font-size:16px;line-height:1.5}
+.app{max-width:480px;margin:0 auto;min-height:100%;display:flex;flex-direction:column;gap:18px;
+  padding:calc(env(safe-area-inset-top,0px) + 20px) max(16px,env(safe-area-inset-right,0px)) calc(env(safe-area-inset-bottom,0px) + 24px) max(16px,env(safe-area-inset-left,0px))}
+header{display:flex;align-items:center;gap:12px}
+.logo{width:44px;height:44px;border-radius:12px;background:var(--brand);display:grid;place-items:center;flex:none}
+h1{font-family:"Bricolage Grotesque",system-ui,sans-serif;font-weight:800;font-size:26px;margin:0;line-height:1}
+.tag{margin:2px 0 0;color:var(--muted);font-size:14px}
+.camera{position:relative;background:#16241c;border-radius:22px;overflow:hidden;aspect-ratio:1/1;display:grid;place-items:center}
+.camera video,.camera img{width:100%;height:100%;object-fit:cover;display:block}
+.camera .hint{color:#cfe0d5;text-align:center;padding:24px;font-size:15px}
+.frame{position:absolute;inset:18%;border:3px dashed rgba(255,255,255,.7);border-radius:16px;pointer-events:none}
+.btns{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+button,.filebtn{font:inherit;font-weight:600;font-size:16px;min-height:52px;border-radius:14px;border:0;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;padding:0 14px}
+.primary{background:var(--brand);color:#fff;grid-column:1/-1}
+.secondary{background:var(--card);color:var(--ink);border:1.5px solid var(--line)}
+button:disabled{opacity:.5;cursor:default}
+button:focus-visible,.filebtn:focus-within{outline:3px solid #e2a512;outline-offset:2px}
+.filebtn input{position:absolute;width:1px;height:1px;opacity:0}
+.result{background:var(--card);border-radius:20px;padding:20px;display:flex;flex-direction:column;gap:10px;border:1.5px solid var(--line)}
+.result.ok{background:var(--ok-soft);border-color:var(--ok)}
+.result.risk{background:var(--risk-soft);border-color:var(--risk)}
+.result.warn{background:var(--warn-soft);border-color:var(--warn)}
+.r-title{font-family:"Bricolage Grotesque",system-ui,sans-serif;font-size:28px;font-weight:800;margin:0}
+.ok .r-title{color:var(--ok)} .risk .r-title{color:var(--risk)} .warn .r-title{color:var(--warn)}
+.r-text{margin:0;font-size:16px}
+.bars{display:flex;flex-direction:column;gap:8px;margin-top:4px}
+.bar-row{display:grid;grid-template-columns:70px 1fr 48px;gap:10px;align-items:center;font-size:14px;font-variant-numeric:tabular-nums}
+.bar{height:10px;background:rgba(0,0,0,.08);border-radius:99px;overflow:hidden}
+.bar span{display:block;height:100%;width:0;border-radius:99px;transition:width .25s}
+.bar .n{background:var(--ok)} .bar .r{background:var(--risk)}
+.info{font-size:13px;color:var(--muted);margin:0}
+.steps{background:var(--card);border-radius:20px;padding:18px 20px;border:1.5px solid var(--line)}
+.steps h2{font-size:16px;margin:0 0 8px}
+.steps ol{margin:0;padding-left:20px;color:var(--muted);font-size:15px;display:flex;flex-direction:column;gap:4px}
+footer{text-align:center;font-size:12px;color:var(--muted);margin-top:auto}
+@media (prefers-reduced-motion:reduce){.bar span{transition:none}}
+</style>
+</head>
+<body>
+<main class="app">
+  <header>
+    <div class="logo" aria-hidden="true">
+      <svg width="28" height="28" viewBox="0 0 28 28"><rect x="1" y="8" width="26" height="12" rx="6" fill="#f2c4d4"/><rect x="9" y="9" width="10" height="10" rx="2" fill="#e0457b"/></svg>
+    </div>
+    <div>
+      <h1>AkıllıBant</h1>
+      <p class="tag">Bandının rengini okut, yaranın durumunu öğren</p>
+    </div>
+  </header>
+
+  <div class="camera" id="camera">
+    <p class="hint" id="hint">Model yükleniyor…</p>
+  </div>
+
+  <div class="btns">
+    <button class="primary" id="startBtn" disabled>Kamerayı aç</button>
+    <button class="secondary" id="snapBtn" disabled>Fotoğraf çek</button>
+    <label class="filebtn secondary">Galeriden seç<input type="file" id="fileIn" accept="image/*"></label>
+  </div>
+
+  <section class="result" id="result" aria-live="polite">
+    <p class="r-title" id="rTitle">Henüz okuma yok</p>
+    <p class="r-text" id="rText">Bandı çerçevenin içine al ve fotoğraf çek.</p>
+    <div class="bars">
+      <div class="bar-row"><span>Normal</span><div class="bar"><span class="n" id="barN"></span></div><span id="pN">–</span></div>
+      <div class="bar-row"><span>Riskli</span><div class="bar"><span class="r" id="barR"></span></div><span id="pR">–</span></div>
+    </div>
+  </section>
+
+  <section class="steps">
+    <h2>Nasıl kullanılır?</h2>
+    <ol>
+      <li>İyi aydınlatılmış bir yerde kamerayı aç.</li>
+      <li>Bandı kesikli çerçevenin içine al.</li>
+      <li>Fotoğraf çek ve sonucu oku.</li>
+    </ol>
+  </section>
+
+  <p class="info">AkıllıBant tanı koymaz, yalnızca erken uyarı verir. Yaranla ilgili endişen varsa bir sağlık kuruluşuna başvur. Fotoğrafların telefonunda işlenir, hiçbir yere gönderilmez.</p>
+  <footer>Turkcell Yarının Teknoloji Liderleri 2027 · Nisa Nur Göktaş</footer>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@1.3.1/dist/tf.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@teachablemachine/image@0.8.3/dist/teachablemachine-image.min.js"></script>
+<script>
+(function(){
+  var model = null, stream = null, video = null;
+  var CONF_MIN = 0.70; // bundan düşük güvende "tekrar çek" denir
+  var $ = function(id){ return document.getElementById(id); };
+  var cam = $("camera"), hint = $("hint");
+
+  function showHint(text){
+    cam.innerHTML = "";
+    var p = document.createElement("p"); p.className = "hint"; p.textContent = text;
+    cam.appendChild(p);
+  }
+
+  async function loadModel(){
+    try{
+      model = await tmImage.load(MODEL_URL + "model.json", MODEL_URL + "metadata.json");
+      showHint("Hazır. Kamerayı aç ya da galeriden bir fotoğraf seç.");
+      $("startBtn").disabled = false;
+    }catch(e){
+      showHint("Model yüklenemedi. index.html içindeki MODEL_URL linkini kontrol et.");
+    }
+  }
+
+  async function startCamera(){
+    try{
+      stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "environment" }, audio: false });
+      video = document.createElement("video");
+      video.setAttribute("playsinline", ""); video.muted = true; video.srcObject = stream;
+      cam.innerHTML = ""; cam.appendChild(video);
+      var f = document.createElement("div"); f.className = "frame"; cam.appendChild(f);
+      await video.play();
+      $("snapBtn").disabled = false;
+      $("startBtn").textContent = "Kamera açık";
+      $("startBtn").disabled = true;
+    }catch(e){
+      showHint("Kameraya erişilemedi. Tarayıcıya kamera izni ver ya da galeriden fotoğraf seç.");
+    }
+  }
+
+  function snapshot(){
+    var c = document.createElement("canvas");
+    var s = Math.min(video.videoWidth, video.videoHeight);
+    c.width = 224; c.height = 224;
+    c.getContext("2d").drawImage(video, (video.videoWidth - s)/2, (video.videoHeight - s)/2, s, s, 0, 0, 224, 224);
+    return c;
+  }
+
+  async function classify(source){
+    var preds = await model.predict(source);
+    var n = 0, r = 0;
+    preds.forEach(function(p){
+      var name = p.className.toLowerCase();
+      if (name.indexOf("normal") > -1) n = p.probability;
+      else if (name.indexOf("risk") > -1) r = p.probability;
+    });
+    show(n, r);
+  }
+
+  function show(n, r){
+    $("barN").style.width = (n*100) + "%"; $("pN").textContent = Math.round(n*100) + "%";
+    $("barR").style.width = (r*100) + "%"; $("pR").textContent = Math.round(r*100) + "%";
+    var box = $("result"); box.className = "result";
+    if (Math.max(n, r) < CONF_MIN){
+      box.classList.add("warn");
+      $("rTitle").textContent = "Emin olamadım";
+      $("rText").textContent = "Daha aydınlık bir yerde, bandı çerçeveye tam sığdırarak tekrar çek.";
+    } else if (n >= r){
+      box.classList.add("ok");
+      $("rTitle").textContent = "Her şey yolunda";
+      $("rText").textContent = "Bandın rengi normal görünüyor. Kontrol etmeye devam et.";
+    } else {
+      box.classList.add("risk");
+      $("rTitle").textContent = "Enfeksiyon riski";
+      $("rText").textContent = "Bandın rengi değişmiş. Bir sağlık kuruluşuna başvurman önerilir.";
+    }
+  }
+
+  $("startBtn").addEventListener("click", startCamera);
+  $("snapBtn").addEventListener("click", function(){ if (video) classify(snapshot()); });
+  $("fileIn").addEventListener("change", function(e){
+    var file = e.target.files && e.target.files[0]; if (!file || !model) return;
+    var img = new Image();
+    img.onload = function(){
+      cam.innerHTML = ""; cam.appendChild(img);
+      var c = document.createElement("canvas"); var s = Math.min(img.naturalWidth, img.naturalHeight);
+      c.width = 224; c.height = 224;
+      c.getContext("2d").drawImage(img, (img.naturalWidth - s)/2, (img.naturalHeight - s)/2, s, s, 0, 0, 224, 224);
+      classify(c);
+    };
+    img.src = URL.createObjectURL(file);
+  });
+
+  loadModel();
+})();
+</script>
+</body>
+</html>
