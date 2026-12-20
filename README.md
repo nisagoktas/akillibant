@@ -33,6 +33,6 @@ Laboratuvarsız ön prototiptir. Test suları deiyonize su bazlıdır, gerçek y
 
 ## Proje sahibi
 
-Nisa Nur Göktaş — Kütahya Dumlupınar Üniversitesi, Biyoloji · Anadolu Üniversitesi, Yönetim Bilişim Sistemleri
+Nisa Nur Göktaş — Kütahya Dumlupınar Üniversitesi, Biyoloji (örgün lisans) · Anadolu Üniversitesi Açıköğretim, Yönetim Bilişim Sistemleri
 
 Turkcell Yarının Teknoloji Liderleri 2027 başvurusu için hazırlanmıştır.
