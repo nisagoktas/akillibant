@@ -167,7 +167,7 @@ footer{text-align:center;font-size:12px;color:var(--muted);margin-top:auto}
     var preds = await model.predict(source);
     var n = 0, r = 0;
     preds.forEach(function(p){
-      var name = p.className.toLowerCase();
+      var name = p.className.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLocaleLowerCase("tr").replace(/ı/g, "i");
       if (name.indexOf("normal") > -1) n = p.probability;
       else if (name.indexOf("risk") > -1) r = p.probability;
     });
